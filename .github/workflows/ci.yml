@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Build + tests + clippy (zero warnings)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Build (release)
+        run: cargo build --release --locked
+
+      - name: Run tests
+        run: cargo test --locked
+
+      - name: Clippy (warnings fail)
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Format check
+        run: |
+          # rustfmt is advisory for now: report diffs but do not fail
+          # the build (the codebase is not fully rustfmt-clean yet).
+          cargo fmt --check || echo "::warning::code is not rustfmt-clean"

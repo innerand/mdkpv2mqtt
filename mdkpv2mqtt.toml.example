@@ -1,0 +1,21 @@
+# mdkpv2mqtt configuration template.
+# Copy to /etc/mdkpv2mqtt/mdkpv2mqtt.toml (or pass --config) and edit.
+
+serial_port = "/dev/serial/by-id/usb-blinds_powerview-fw_pv-fw-01-if00"
+
+[mqtt]
+host = "127.0.0.1"
+port = 1883
+# username = "mdkpv2mqtt"
+# password = "CHANGE_ME"
+
+[hass]
+discovery_prefix = "homeassistant"
+
+# One cover per group (1..6); names feed the HA entity names
+[groups]
+1 = { name = "Left blind" }
+2 = { name = "Right blind" }
+
+# Override the state file location (default /var/lib/mdkpv2mqtt/state.toml)
+# state_file = "./state.toml"

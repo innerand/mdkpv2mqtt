@@ -1,0 +1,44 @@
+# mdkpv2mqtt systemd unit
+#
+# Install to /etc/systemd/system/mdkpv2mqtt.service, then:
+#   systemctl daemon-reload && systemctl enable --now mdkpv2mqtt
+[Unit]
+Description=mdkpv2mqtt: PowerView dongle to MQTT bridge
+Documentation=file:/etc/mdkpv2mqtt/mdkpv2mqtt.toml
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mdkpv2mqtt
+Group=mdkpv2mqtt
+ExecStart=/usr/local/bin/mdkpv2mqtt --config /etc/mdkpv2mqtt/mdkpv2mqtt.toml
+Environment=RUST_LOG=info
+Restart=always
+RestartSec=5
+
+# Hardening: the daemon needs the serial device, the config file, its
+# state dir 
+# mdkpv2mqtt user needs r/w acess to the MDK USB Dongle
+SupplementaryGroups=dialout
+
+# Grant access to the serial device (set your real by-id path)
+DeviceAllow=<path to MDK USB Dongle> rw
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=false
+ReadWritePaths=/var/lib/mdkpv2mqtt
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+MemoryDenyWriteExecute=true
+LockPersonality=true
+SystemCallFilter=@system-service
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target
